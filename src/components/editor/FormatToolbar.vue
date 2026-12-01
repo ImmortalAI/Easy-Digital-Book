@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import type { FocusOutsideEvent } from "reka-ui";
 import { redo, redoDepth, undo, undoDepth } from "@codemirror/commands";
 import { openSearchPanel } from "@codemirror/search";
 import type { EditorState, Transaction } from "@codemirror/state";
@@ -21,6 +22,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuPortal,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -90,6 +92,18 @@ function onMenuCloseAutoFocus(event: Event) {
   pickerRequested = false;
   event.preventDefault();
   pickerOpen.value = true;
+}
+function onImageSubmenuFocusOutside(event: FocusOutsideEvent) {
+  const { target, relatedTarget } = event.detail.originalEvent;
+  // Reka can briefly refocus the parent menu as the pointer leaves the
+  // trigger for a submenu. Moving focus to another item still closes it.
+  if (
+    relatedTarget instanceof HTMLElement &&
+    relatedTarget.dataset.slot === "dropdown-menu-sub-trigger" &&
+    target === relatedTarget.closest('[data-slot="dropdown-menu-content"]')
+  ) {
+    event.preventDefault();
+  }
 }
 function fromBook(path: string) {
   pickerOpen.value = false;
@@ -279,14 +293,16 @@ const historyItems = computed(() => [
                       t("format.image", "Insert image")
                     }}</DropdownMenuSubTrigger
                   >
-                  <DropdownMenuSubContent>
-                    <DropdownMenuItem @select="fromFile">{{
-                      t("format.imageFromFile", "From file…")
-                    }}</DropdownMenuItem>
-                    <DropdownMenuItem @select="requestPicker">{{
-                      t("format.imageFromBook", "From the book…")
-                    }}</DropdownMenuItem>
-                  </DropdownMenuSubContent>
+                  <DropdownMenuPortal>
+                    <DropdownMenuSubContent @focus-outside="onImageSubmenuFocusOutside">
+                      <DropdownMenuItem @select="fromFile">{{
+                        t("format.imageFromFile", "From file…")
+                      }}</DropdownMenuItem>
+                      <DropdownMenuItem @select="requestPicker">{{
+                        t("format.imageFromBook", "From the book…")
+                      }}</DropdownMenuItem>
+                    </DropdownMenuSubContent>
+                  </DropdownMenuPortal>
                 </DropdownMenuSub>
                 <DropdownMenuItem
                   v-for="item in historyItems"
