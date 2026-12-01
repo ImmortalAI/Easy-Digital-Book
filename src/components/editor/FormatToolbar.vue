@@ -193,9 +193,7 @@ const historyItems = computed(() => [
                   </Button>
                 </ToolbarButton>
               </TooltipTrigger>
-              <TooltipContent
-                >{{ item.label }} <Kbd>{{ item.keys }}</Kbd></TooltipContent
-              >
+              <TooltipContent>{{ item.label }} <Kbd>{{ item.keys }}</Kbd></TooltipContent>
             </Tooltip>
 
             <div class="hidden items-center gap-0.5 @2xl:flex">
@@ -253,9 +251,7 @@ const historyItems = computed(() => [
                     </Button>
                   </ToolbarButton>
                 </TooltipTrigger>
-                <TooltipContent
-                  >{{ item.label }} <Kbd>{{ item.keys }}</Kbd></TooltipContent
-                >
+                <TooltipContent>{{ item.label }} <Kbd>{{ item.keys }}</Kbd></TooltipContent>
               </Tooltip>
             </div>
 

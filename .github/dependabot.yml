@@ -1,26 +1,27 @@
 version: 2
+
+# Release builds require compatible Tauri versions from both ecosystems.
+multi-ecosystem-groups:
+  desktop:
+    schedule:
+      interval: weekly
+
 updates:
   - package-ecosystem: npm
     directory: /
-    schedule:
-      interval: weekly
+    multi-ecosystem-group: desktop
+    patterns:
+      - "*"
     ignore:
       # vue-tsc 3.x needs the TypeScript JS API, which TypeScript 7 no longer ships.
       - dependency-name: typescript
         update-types:
           - version-update:semver-major
-    groups:
-      npm:
-        patterns:
-          - "*"
   - package-ecosystem: cargo
     directory: /src-tauri
-    schedule:
-      interval: weekly
-    groups:
-      cargo:
-        patterns:
-          - "*"
+    multi-ecosystem-group: desktop
+    patterns:
+      - "*"
   - package-ecosystem: github-actions
     directory: /
     schedule:

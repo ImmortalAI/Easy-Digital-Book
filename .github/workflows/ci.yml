@@ -51,6 +51,15 @@ jobs:
               ".tools/epubcheck/epubcheck-${EPUBCHECK_VERSION}.jar"
           fi
       - run: pnpm install --frozen-lockfile
+      - name: Check Tauri versions across Cargo and npm
+        shell: bash
+        run: |
+          # `tauri info` uses the build's version check but does not fail on a mismatch.
+          tauri_info="$(pnpm exec tauri info)"
+          printf '%s\n' "$tauri_info"
+          if [[ "$tauri_info" == *"Found version mismatched Tauri packages."* ]]; then
+            exit 1
+          fi
       - run: pnpm check
       - run: pnpm test:coverage
       - run: pnpm build
